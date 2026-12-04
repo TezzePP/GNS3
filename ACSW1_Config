@@ -1,0 +1,6 @@
+configure terminal
+interface GigabitEthernet0/0
+ description TO-CORE-SW1
+ switchport mode trunk
+ no shutdown
+end
