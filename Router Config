@@ -1,0 +1,12 @@
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address dhcp
+ no shutdown
+
+interface GigabitEthernet0/1
+ ip address 192.168.58.2 255.255.255.252
+ no shutdown
+
+
+end
