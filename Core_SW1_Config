@@ -1,11 +1,235 @@
-en
-conf t
+
+! ==========================================
+! CORE-SW1
+! ==========================================
+
+hostname CORE-SW1
+no ip domain lookup
+ip routing
+
+! ------------------------------------------
+! VLAN CONFIGURATION
+! ------------------------------------------
+vlan 3050
+ name HR
+vlan 3051
+ name IT
+vlan 3052
+ name HELPDESK
+vlan 3053
+ name DATACENTER
+vlan 3054
+ name MARKETING
+vlan 3055
+ name REVISION
+vlan 3056
+ name RECEPTION
+vlan 3057
+ name GUEST
+vlan 3058
+ name TRANSIT
+vlan 3059
+ name MANAGEMENT
+
+! ------------------------------------------
+! RAPID-PVST
+! ------------------------------------------
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+
+! Preferred root for VLANs 3050-3053
+spanning-tree vlan 3050-3053 priority 4096
+
+! Secondary root for VLANs 3054-3057
+spanning-tree vlan 3054-3057 priority 8192
+
+! ------------------------------------------
+! ETHERCHANNEL TO CORE-SW2
+! ------------------------------------------
+interface Port-channel1
+ description CORE-INTERCONNECT
+ switchport trunk allowed vlan 3050-3059
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+
+interface GigabitEthernet0/2
+ description CORE-SW2-LINKS
+ switchport trunk allowed vlan 3050-3059
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+
+interface GigabitEthernet0/3
+ description CORE-SW2-LINKS
+ switchport trunk allowed vlan 3050-3059
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-group 1 mode active
+
+! ------------------------------------------
+! ACCESS SWITCH UPLINKS
+! ------------------------------------------
+interface GigabitEthernet0/0
+ description UPLINK-ACCESS-SW1
+ switchport trunk allowed vlan 3050-3057,3059
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+
+interface GigabitEthernet0/1
+ description UPLINK-ACCESS-SW2
+ switchport trunk allowed vlan 3050-3057,3059
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+
+! ------------------------------------------
+! EDGE ROUTER CONNECTION
+! ------------------------------------------
 interface GigabitEthernet1/0
+ description LINK-TO-EDGE-ROUTER
  no switchport
  ip address 192.168.58.1 255.255.255.252
  no shutdown
 
+! ------------------------------------------
+! VLAN INTERFACES AND VRRP
+! ------------------------------------------
+interface Vlan3050
+ description HR
+ ip address 192.168.50.2 255.255.255.0
+ vrrp 50 ip 192.168.50.1
+ vrrp 50 priority 120
+
+interface Vlan3051
+ description IT
+ ip address 192.168.51.2 255.255.255.0
+ vrrp 51 ip 192.168.51.1
+ vrrp 51 priority 120
+
+interface Vlan3052
+ description HELPDESK
+ ip address 192.168.52.2 255.255.255.0
+ vrrp 52 ip 192.168.52.1
+ vrrp 52 priority 120
+
+interface Vlan3053
+ description DATACENTER
+ ip address 192.168.53.2 255.255.255.0
+ vrrp 53 ip 192.168.53.1
+ vrrp 53 priority 120
+
+interface Vlan3054
+ description MARKETING
+ ip address 192.168.54.2 255.255.255.0
+ vrrp 54 ip 192.168.54.1
+
+interface Vlan3055
+ description REVISION
+ ip address 192.168.55.2 255.255.255.0
+ vrrp 55 ip 192.168.55.1
+
+interface Vlan3056
+ description RECEPTION
+ ip address 192.168.56.2 255.255.255.0
+ vrrp 56 ip 192.168.56.1
+
+interface Vlan3057
+ description GUEST
+ ip address 192.168.57.2 255.255.255.0
+ vrrp 57 ip 192.168.57.1
+
+interface Vlan3059
+ description MANAGEMENT
+ ip address 192.168.59.2 255.255.255.0
+ vrrp 59 ip 192.168.59.1
+ vrrp 59 priority 120
+ vrrp 59 preempt
+ 
+
+! ------------------------------------------
+! DHCP EXCLUSIONS
+! CORE-SW1 AVAILABLE RANGE: .21-.120
+! ------------------------------------------
+
+! Reserve gateway and infrastructure addresses
+ip dhcp excluded-address 192.168.50.1 192.168.50.20
+ip dhcp excluded-address 192.168.51.1 192.168.51.20
+ip dhcp excluded-address 192.168.52.1 192.168.52.20
+ip dhcp excluded-address 192.168.53.1 192.168.53.20
+ip dhcp excluded-address 192.168.54.1 192.168.54.20
+ip dhcp excluded-address 192.168.55.1 192.168.55.20
+ip dhcp excluded-address 192.168.56.1 192.168.56.20
+ip dhcp excluded-address 192.168.57.1 192.168.57.20
+
+! Reserve CORE-SW2's DHCP range
+ip dhcp excluded-address 192.168.50.121 192.168.50.254
+ip dhcp excluded-address 192.168.51.121 192.168.51.254
+ip dhcp excluded-address 192.168.52.121 192.168.52.254
+ip dhcp excluded-address 192.168.53.121 192.168.53.254
+ip dhcp excluded-address 192.168.54.121 192.168.54.254
+ip dhcp excluded-address 192.168.55.121 192.168.55.254
+ip dhcp excluded-address 192.168.56.121 192.168.56.254
+ip dhcp excluded-address 192.168.57.121 192.168.57.254
+
+! ------------------------------------------
+! DHCP POOLS
+! ------------------------------------------
+ip dhcp pool HR
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.1
+ dns-server 8.8.8.8
+
+ip dhcp pool IT
+ network 192.168.51.0 255.255.255.0
+ default-router 192.168.51.1
+ dns-server 8.8.8.8
+
+ip dhcp pool HELPDESK
+ network 192.168.52.0 255.255.255.0
+ default-router 192.168.52.1
+ dns-server 8.8.8.8
+
+ip dhcp pool DATACENTER
+ network 192.168.53.0 255.255.255.0
+ default-router 192.168.53.1
+ dns-server 8.8.8.8
+
+ip dhcp pool MARKETING
+ network 192.168.54.0 255.255.255.0
+ default-router 192.168.54.1
+ dns-server 8.8.8.8
+
+ip dhcp pool REVISION
+ network 192.168.55.0 255.255.255.0
+ default-router 192.168.55.1
+ dns-server 8.8.8.8
+
+ip dhcp pool RECEPTION
+ network 192.168.56.0 255.255.255.0
+ default-router 192.168.56.1
+ dns-server 8.8.8.8
+
+ip dhcp pool GUEST
+ network 192.168.57.0 255.255.255.0
+ default-router 192.168.57.1
+ dns-server 8.8.8.8
+
+! ------------------------------------------
+! ROUTING
+! ------------------------------------------
+
+! Default route to Edge Router
 ip route 0.0.0.0 0.0.0.0 192.168.58.2
 
+! ------------------------------------------
+! SNMP / ZABBIX
+! ------------------------------------------
+ip access-list standard ZABBIX-SNMP
+ permit 10.130.50.60
 
-end
+snmp-server community PWC RO ZABBIX-SNMP
+snmp-server contact eaa25ceno@students.eaaa.dk
+snmp-server chassis-id CORE-SW1
+
+! ==========================================
+! END CORE-SW1
+! ==========================================

@@ -1,6 +1,103 @@
-configure terminal
+
+! ==========================================
+! ACCESS-SW1 CONFIGURATION
+! ==========================================
+
+hostname ACCESS-SW1
+
+! ------------------------------------------
+! SPANNING TREE
+! ------------------------------------------
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+
+! ------------------------------------------
+! VLAN CONFIGURATION
+! ------------------------------------------
+vlan 3050
+ name HR
+vlan 3051
+ name IT
+vlan 3052
+ name HELPDESK
+vlan 3053
+ name DATACENTER
+vlan 3054
+ name MARKETING
+vlan 3055
+ name REVISION
+vlan 3056
+ name RECEPTION
+vlan 3057
+ name GUEST
+vlan 3059
+ name MANAGEMENT
+
+! ------------------------------------------
+! TRUNK CONNECTIONS TO CORE SWITCHES
+! ------------------------------------------
+
+! Uplink to CORE-SW1
 interface GigabitEthernet0/0
  description TO-CORE-SW1
+ switchport trunk allowed vlan 3050-3057,3059
+ switchport trunk encapsulation dot1q
  switchport mode trunk
  no shutdown
-end
+
+! Uplink to CORE-SW2
+interface GigabitEthernet0/1
+ description TO-CORE-SW2
+ switchport trunk allowed vlan 3050-3057,3059
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ no shutdown
+
+interface Vlan3059
+ ip address 192.168.59.10 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.59.1
+
+! ------------------------------------------
+! CLIENT ACCESS PORTS
+! ------------------------------------------
+
+! IT client
+interface GigabitEthernet0/2
+ description IT-CLIENT
+ switchport mode access
+ switchport access vlan 3051
+ spanning-tree portfast edge
+ no shutdown
+
+! Helpdesk client
+interface GigabitEthernet0/3
+ description HELPDESK-CLIENT
+ switchport mode access
+ switchport access vlan 3052
+ spanning-tree portfast edge
+ no shutdown
+
+! Datacenter client
+interface GigabitEthernet1/0
+ description DATACENTER-CLIENT
+ switchport mode access
+ switchport access vlan 3053
+ spanning-tree portfast edge
+ no shutdown
+
+! ------------------------------------------
+! SNMP
+! ------------------------------------------
+
+ip access-list standard ZABBIX-SNMP
+ permit 10.130.50.60
+
+snmp-server community PWC RO ZABBIX-SNMP
+snmp-server location Access Layer
+snmp-server contact admin
+
+! ==========================================
+! END ACCESS-SW1
+! ==========================================

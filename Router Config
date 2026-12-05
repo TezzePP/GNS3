@@ -6,9 +6,16 @@ interface GigabitEthernet0/0
 
 interface GigabitEthernet0/1
  ip address 192.168.58.2 255.255.255.252
+ ip nat inside
+ no shutdown
+
+interface GigabitEthernet0/2
+ ip address 192.168.58.6 255.255.255.252
+ ip nat inside
  no shutdown
 
 access-list 1 permit 192.168.58.0 0.0.0.3
+access-list 1 permit 192.168.58.4 0.0.0.3
 
 interface GigabitEthernet0/0
  ip nat outside
