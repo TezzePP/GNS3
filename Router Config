@@ -45,4 +45,18 @@ access-list 1 permit 192.168.55.0 0.0.0.255
 access-list 1 permit 192.168.56.0 0.0.0.255
 access-list 1 permit 192.168.57.0 0.0.0.255
 
+! Allow only the Zabbix server
+ip access-list standard ZABBIX-SNMP
+ permit host 10.130.50.60
+ exit
+
+! Configure read-only SNMP community
+snmp-server community PWC RO ZABBIX-SNMP
+
+! Device information
+snmp-server location Server Room
+snmp-server contact admin
+snmp-server chassis-id EDGE-ROUTER
+
 end
+wr
